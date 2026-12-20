@@ -1,0 +1,6 @@
+{
+  "name": "ARYAN AI",
+  "description": "Your Intelligence. Your Tools. Your Freedom. An offline-first cross-platform productivity ecosystem with PDF Studio, Data Studio, File Tools, Notes, and AI Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

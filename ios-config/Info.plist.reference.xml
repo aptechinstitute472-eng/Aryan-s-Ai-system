@@ -1,0 +1,14 @@
+<!--
+  Minimal iOS Info.plist privacy/orientation notes for ARYAN AI (Capacitor iOS)
+  No camera, microphone, contacts, location, or tracking permissions are requested.
+-->
+<key>CFBundleDisplayName</key>
+<string>ARYAN AI</string>
+<key>ITSAppUsesNonExemptEncryption</key>
+<false/>
+<key>UIFileSharingEnabled</key>
+<true/>
+<key>LSSupportsOpeningDocumentsInPlace</key>
+<true/>
+<key>UIStatusBarStyle</key>
+<string>UIStatusBarStyleLightContent</string>
