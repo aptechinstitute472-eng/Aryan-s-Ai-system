@@ -43,20 +43,26 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ isOnline, onDataChange
     });
   }, []);
 
+  const isStaticHosting = import.meta.env.VITE_STATIC_HOSTING === 'true';
+
   useEffect(() => {
-    if (!isOnline) {
+    if (!isOnline || isStaticHosting) {
       setServerAiReady(false);
       return;
     }
     fetch('/api/health')
-      .then((r) => r.json())
-      .then((data: { aiAvailable?: boolean }) => {
-        setServerAiReady(Boolean(data.aiAvailable));
+      .then((r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) return null;
+        return r.json() as Promise<{ aiAvailable?: boolean }>;
+      })
+      .then((data) => {
+        setServerAiReady(Boolean(data?.aiAvailable));
       })
       .catch(() => {
         setServerAiReady(false);
       });
-  }, [isOnline]);
+  }, [isOnline, isStaticHosting]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -136,18 +142,19 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ isOnline, onDataChange
     await saveConversation(withUser);
     onDataChange();
 
-    if (!isOnline) {
-      const offlineReply: ChatMessage = {
+    if (!isOnline || isStaticHosting) {
+      const staticReply: ChatMessage = {
         id: generateId('msg'),
         role: 'assistant',
-        content:
-          'You are currently offline. Online AI responses require an active internet connection and cannot be generated right now.\n\nEverything else in ARYAN AI continues to work fully offline: PDF Studio (inspect, merge, split, extract, rotate), Data Studio (CSV/Excel cleaning, validation, charts, export), File Tools (inspection, hashing, renaming, compression, supported conversions), and Notes.',
+        content: !isOnline
+          ? 'You are currently offline. Online AI responses require an active internet connection and cannot be generated right now.\n\nEverything else in ARYAN AI continues to work fully offline: PDF Studio (inspect, merge, split, extract, rotate), Data Studio (CSV/Excel cleaning, validation, charts, export), File Tools (inspection, hashing, renaming, compression, supported conversions), and Notes.'
+          : 'This site is running in static hosting mode (for example, GitHub Pages), where there is no backend server to process live AI requests.\n\nYour chat history stays saved locally in IndexedDB, and all core modules—PDF Studio, Data Studio, File Tools, and Notes—work completely free on your device. Connect the full-stack server (`npm run start`) to enable live server-proxied AI replies.',
         createdAt: new Date().toISOString(),
         offlineNotice: true,
       };
       const updated: ConversationRecord = {
         ...withUser,
-        messages: [...withUser.messages, offlineReply],
+        messages: [...withUser.messages, staticReply],
         updatedAt: new Date().toISOString(),
       };
       setConversations((prev) => [updated, ...prev.filter((c) => c.id !== updated.id)]);
@@ -169,6 +176,12 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ isOnline, onDataChange
             .map((m) => ({ role: m.role, content: m.content })),
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Live AI backend endpoint is unavailable on this static host. All local offline tools continue to work normally.'
+        );
+      }
       const payload = (await res.json()) as { text?: string; error?: string };
       if (!res.ok || !payload.text) {
         throw new Error(payload.error || 'Could not obtain a response from the AI service.');
@@ -238,7 +251,13 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({ isOnline, onDataChange
         </div>
       )}
 
-      {isOnline && serverAiReady === false && (
+      {isOnline && isStaticHosting && (
+        <div className="rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300">
+          Static Hosting Mode (GitHub Pages): live online AI replies require the optional Express backend server. Your local history and all offline productivity studios remain fully active.
+        </div>
+      )}
+
+      {isOnline && !isStaticHosting && serverAiReady === false && (
         <div className="rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300">
           Server-side AI credentials are not attached yet. All core offline productivity modules remain completely free and functional without any external API service.
         </div>

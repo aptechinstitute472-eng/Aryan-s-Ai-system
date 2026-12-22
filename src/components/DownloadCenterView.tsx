@@ -22,7 +22,7 @@ export const DownloadCenterView: React.FC<DownloadCenterViewProps> = ({ onOpenDo
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <a
-            href="/ARYAN-AI-Web-PWA.zip"
+            href={`${import.meta.env.BASE_URL}ARYAN-AI-Web-PWA.zip`}
             download="ARYAN-AI-Web-PWA.zip"
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors whitespace-nowrap"
           >
@@ -30,7 +30,7 @@ export const DownloadCenterView: React.FC<DownloadCenterViewProps> = ({ onOpenDo
             <span>Download Ready App (.zip — PC/Mac/Web)</span>
           </a>
           <a
-            href="/ARYAN-AI-Source.zip"
+            href={`${import.meta.env.BASE_URL}ARYAN-AI-Source.zip`}
             download="ARYAN-AI-Source.zip"
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
           >

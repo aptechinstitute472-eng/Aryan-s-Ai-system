@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import emblemImg from '../assets/images/aryan_ai_emblem_1797797106218.jpg';
 
 interface BrandLogoProps {
   size?: number;
   className?: string;
 }
 
-const EMBLEM_SRC = '/src/assets/images/aryan_ai_emblem_1797797106218.jpg';
+const EMBLEM_SRC = emblemImg;
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 32, className = '' }) => {
   const [imgFailed, setImgFailed] = useState(false);

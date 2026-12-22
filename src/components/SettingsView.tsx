@@ -85,8 +85,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setUpdateMsg('You are offline. Connect to the internet to check for newer releases.');
       return;
     }
+    if (import.meta.env.VITE_STATIC_HOSTING === 'true') {
+      setUpdateMsg(`Running ARYAN AI v${APP_VERSION} (static hosting build). Check GitHub Releases for newer desktop and mobile installers.`);
+      return;
+    }
     try {
       const res = await fetch('/api/health');
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) {
+        throw new Error('non-json');
+      }
       const data = (await res.json()) as { version?: string };
       if (data.version && data.version === APP_VERSION) {
         setUpdateMsg(`You are running ARYAN AI v${APP_VERSION} (matches the connected server version).`);

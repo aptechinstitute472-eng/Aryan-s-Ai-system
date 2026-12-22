@@ -20,6 +20,7 @@ import { getStorageBreakdown, type StorageBreakdown } from '../lib/db';
 import { formatBytes, formatRelativeDate } from '../lib/utils';
 import { TRANSLATIONS } from '../lib/i18n';
 import { PWAInstallButton } from './PWAInstallButton';
+import heroImg from '../assets/images/aryan_workspace_hero_1797797106153.jpg';
 
 interface DashboardViewProps {
   onOpenModule: (id: ModuleId) => void;
@@ -31,7 +32,7 @@ interface DashboardViewProps {
   dataRevision: number;
 }
 
-const HERO_IMAGE = '/src/assets/images/aryan_workspace_hero_1797797106153.jpg';
+const HERO_IMAGE = heroImg;
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   FileText,
@@ -128,7 +129,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>{t.downloadCenter}</span>
             </button>
             <a
-              href="/ARYAN-AI-Source.zip"
+              href={`${import.meta.env.BASE_URL}ARYAN-AI-Source.zip`}
               download="ARYAN-AI-Source.zip"
               className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
             >
